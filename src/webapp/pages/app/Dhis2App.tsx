@@ -34,8 +34,7 @@ export function Dhis2App(_props: {}) {
 
     const onResolved = React.useCallback((url: string) => setBaseUrl(url), []);
     const onError = React.useCallback(
-        (error: Error) =>
-            setInitState({ type: "error", error: { baseUrl: baseUrl ?? "", error } }),
+        (error: Error) => setInitState({ type: "error", error: { baseUrl: baseUrl ?? "", error } }),
         [baseUrl]
     );
 
@@ -88,11 +87,8 @@ function BaseUrlFallback(props: {
 
 async function initializeApp(baseUrl: string): Promise<InitState> {
     try {
-        const auth = env["VITE_DHIS2_AUTH"];
-        const [username = "", password = ""] = auth.split(":");
-        const api = auth
-            ? new D2Api({ baseUrl: baseUrl, auth: { username, password } })
-            : new D2Api({ baseUrl: baseUrl });
+        // In dev the Vite proxy adds the auth header; the browser never needs the password.
+        const api = new D2Api({ baseUrl: baseUrl });
         const compositionRoot = getWebappCompositionRoot(api);
 
         const [userSettings, dhis2Version] = await Promise.all([
